@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <OutputType>Library</OutputType>
+    <PlatformTarget>x64</PlatformTarget>
+    <LangVersion>latest</LangVersion>
+    <DebugType>embedded</DebugType>
+    <!--Pure contract: IPoeModData + records + the shared PoeModData.Instance accessor. No ExileCore, no
+        Newtonsoft. This DLL lands at $(exapiPackage) and is loaded ONCE at the HUD root, so its types and
+        its static Instance are shared across plugins (the InputHumanizerLib pattern). Both the plugin and
+        consumers (MyBigCrafter) reference THIS, never the plugin assembly.-->
+  </PropertyGroup>
+  <!--Ship the contract DLL to the HUD root so the plugin and consumers can reference it.-->
+  <Target Name="CopyToExapiPackage" AfterTargets="Build" Condition="'$(exapiPackage)' != ''">
+    <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(exapiPackage)" ContinueOnError="true" />
+  </Target>
+</Project>
